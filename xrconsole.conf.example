@@ -1,0 +1,38 @@
+# Copy to xrconsole.conf, fill in, then:
+#   adb push xrconsole.conf /sdcard/Android/data/dev.xrconsole/files/xrconsole.conf
+# The app re-reads it every 2 s while it is not streaming.
+
+# PS5 IP address on your LAN
+host=192.168.1.20
+
+# Needed for the first registration only (after that xrconsole.keys is used):
+#   psn_account_id: base64 of your 8-byte PSN account id (chiaki-ng's PSN login helper can show it)
+#   pin: 8 digits from PS5 Settings > System > Remote Play > Link Device (expires after a few minutes)
+psn_account_id=
+pin=
+
+# Optional: the console's login passcode, if one is set
+login_pin=
+
+# h265 (default) or h264
+codec=h265
+# 360 / 540 / 720 / 1080 (Remote Play tops out at 1080p)
+resolution=1080
+# 30 / 60
+fps=60
+# 0 = chiaki preset for the resolution; e.g. 20000 for HEVC 1080p
+bitrate_kbps=0
+# send a wake-up packet before connecting (rest mode needs "Stay connected to the internet")
+wakeup=1
+
+# virtual screen in front of where your head was when the app started. Easier: hold L3+R3
+# for 1 s in the headset to adjust it; the app writes the result back here.
+screen_distance_m=2.5
+# horizontal field of view in degrees (30-120)
+screen_fov_deg=62
+# 1 = curved (cylinder around you, same distance to every point), 0 = flat
+screen_curved=1
+
+# Debug: play this mp4 (H.264/HEVC, relative to the files dir) through the same decoder and
+# screen instead of streaming. Remove the line to go back to Remote Play.
+#test_video=test.mp4

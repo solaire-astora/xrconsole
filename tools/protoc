@@ -1,0 +1,5 @@
+#!/bin/sh
+# protoc shim for the nanopb step in libchiaki: runs grpc_tools' bundled protoc from tools/venv
+# (create it with tools/setup.sh), so no system-wide protobuf install is needed.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+exec "$HERE/venv/bin/python3" -m grpc_tools.protoc "$@"

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Graphite Query: graphite canvas, light type, one teal accent. The colours themselves live in
+     dev.xrconsole.Ui; the theme only keeps the system widgets (cursor, text selection, overscroll)
+     in the same palette. -->
+<resources>
+    <style name="XRConsole.Setup" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/graphite_canvas</item>
+        <item name="android:statusBarColor">@color/graphite_canvas</item>
+        <item name="android:navigationBarColor">@color/graphite_canvas</item>
+        <item name="android:colorBackground">@color/graphite_canvas</item>
+        <item name="android:colorAccent">@color/graphite_teal</item>
+        <item name="android:colorControlActivated">@color/graphite_teal</item>
+        <item name="android:colorControlNormal">@color/graphite_outline</item>
+        <item name="android:textColorHighlight">#5522B8CF</item>
+        <item name="android:textColorPrimary">@color/graphite_ink</item>
+        <item name="android:textColorSecondary">@color/graphite_secondary</item>
+        <item name="android:textColorHint">@color/graphite_secondary</item>
+    </style>
+
+    <color name="graphite_canvas">#FF141414</color>
+    <color name="graphite_teal">#FF22B8CF</color>
+    <color name="graphite_outline">#FF4A4A4A</color>
+    <color name="graphite_ink">#FFF5F5F3</color>
+    <color name="graphite_secondary">#FF9A9A97</color>
+</resources>

@@ -1,0 +1,11 @@
+Built by tools/build_deps.sh; rebuild instead of editing. Release, android-30, NDK 27.2.12479018, debug info stripped.
+curl CA bundle: /data/data/dev.xrconsole/files/cacert.pem (see app/src/main/cpp/CMakeLists.txt)
+
+chiaki-ng   https://github.com/streetpea/chiaki-ng @ 43728af2e639fecb8a7af1cd68c29820a40de973 (AGPL-3.0)
+  third-party/curl       75a2079d5c28debb2eaa848ca9430f1fe0d7844c
+  third-party/gf-complete fa54a4670a5705c84abf6c24b92b0cd479625478
+  third-party/jerasure   505ccb4bc69eee8d7ea40a6089a056b99671134f
+  third-party/nanopb     160d4f09e5fabb2b66aa2dea32d4f38ace2c4b3f
+OpenSSL  https://www.openssl.org/source/openssl-1.1.1w.tar.gz
+Jsonc  https://github.com/json-c/json-c/archive/refs/tags/json-c-0.17-20230812.tar.gz
+Miniupnpc  https://github.com/miniupnp/miniupnp/archive/refs/tags/miniupnpc_2_2_8.tar.gz

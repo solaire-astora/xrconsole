@@ -1,0 +1,55 @@
+app:
+  name: XRConsole
+  slogan: "戴上头显，在环绕巨幕上畅玩家里的主机游戏"
+  description: |-
+    XRConsole 把你家里的 PS5 画面串流进 PICO 头显：画面直接交给系统合成器显示在一块弧形巨幕上，不经过二维窗口转一道，延迟低、画面清晰。连上蓝牙手柄，就能躺在沙发上、或者在另一个房间，用一块随意调节大小和远近的大屏继续你的游戏。
+    本应用为第三方开源客户端，基于开源项目 chiaki-ng，与 Sony 无关联，也未获其认可。
+
+    **主要功能**
+    - **局域网自动发现**：在家时自动列出同一网络里的 PS5（开机或待机都能找到），首次输入 PS5 上的关联设备 PIN 即可配对。
+    - **不在家也能玩**：通过 PSN 连接家里的 PS5，无需 PIN。
+    - **巨幕随心调**：按住 L3 + R3 一秒进入调整模式，可改变屏幕大小（30°–120° 视角）、距离（1–8 米），在弧形和平面之间切换，一键回到正前方。
+    - **低延迟画面**：低延迟硬件解码，1080p HEVC 约 60 帧，只显示最新一帧，不积压延迟。
+    - **头显里完成设置**：在头显里直接登录 PSN（也支持电脑登录后扫码），选择主机、输入 PIN，三步完成。
+
+    **使用方法**
+    1. 在 PS5 上开启「远程游玩」；需要待机唤醒时，在省电设置中开启「保持连接到互联网」和「从网络启用 PS5」。
+    2. 把 DualSense 等手柄通过蓝牙连接到头显。
+    3. 打开 XRConsole，按设置窗口提示登录 PSN、选择 PS5、输入关联 PIN。
+
+    **适合场景**：电视被占用时继续玩；在卧室、书房用巨幕玩主机游戏；出门在外时连接家里的 PS5。
+    需要：PS5 主机、PSN 账号、蓝牙手柄（暂不支持 PICO 手柄操控游戏）。
+  tags:
+    - 游戏串流
+    - 主机游戏
+    - 巨幕影院
+  category: application
+  icon: assets/icon.jpg
+  landscape: assets/landscape.png
+  detail_images:
+    - assets/detail-1.png
+    - assets/detail-2.png
+    - assets/detail-3.png
+    - assets/detail-4.png
+    - assets/detail-5.png
+  videos:
+    - file: assets/demo.mp4
+      cover: assets/demo-cover.png
+version:
+  name: V1.0.0
+  notes: |-
+    首个版本：
+    - 新增：PS5 远程游玩，局域网自动发现与关联设备 PIN 配对
+    - 新增：通过 PSN 在外连接家里的 PS5
+    - 新增：弧形 / 平面巨幕，大小与距离可调，一键回正
+    - 新增：头显内登录 PSN（推荐）与电脑扫码登录两种方式
+    - 新增：低延迟硬件解码与蓝牙手柄支持
+build:
+  repo_url: https://github.com/solaire-astora/xrconsole
+  repo_visibility: public
+  tech_stack: Android NDK/OpenXR
+  ai_tool: Claude Code
+  ai_model: Claude Opus 5.5
+  features:
+    - none
+  teammates: []

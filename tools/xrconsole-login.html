@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XRConsole · 登录 PSN</title>
+<style>
+  /* "Graphite Query": graphite canvas with a faint grid, flat modules, light type, one italic
+     serif word, and a single teal pill. Same palette as the headset's setup window (Ui.java). */
+  :root {
+    color-scheme: dark light;
+    --canvas: #141414; --grid: #1E2122; --module: #1F1F1F; --chip: #2A2C2D; --hairline: #2B2B2B;
+    --outline: #4A4A4A; --ink: #F5F5F3; --text: #D9D9D6; --secondary: #9A9A97; --tertiary: #6A6A68;
+    --teal: #22B8CF; --teal-ink: #0B2A30;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --serif: ui-serif, "New York", Georgia, "Songti SC", serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --canvas: #F2F2F0; --grid: #E4E4E1; --module: #FFFFFF; --chip: #ECECEA; --hairline: #DADAD7;
+            --outline: #B9B9B6; --ink: #141414; --text: #2B2B2B; --secondary: #6E6E6E; --tertiary: #9A9A9A; }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--canvas); }
+  body {
+    margin: 0; color: var(--text); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    background-color: var(--canvas);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  nav { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 max(24px, calc(50% - 360px));
+        border-bottom: 1px solid var(--hairline); background: var(--canvas); }
+  nav .name { color: var(--ink); font-size: 17px; }
+  nav .sub { color: var(--secondary); font-weight: 300; font-size: 17px; flex: 1; }
+  nav .mono { font: 12px var(--mono); color: var(--tertiary); }
+  main { max-width: 720px; margin: 0 auto; padding: 44px 24px 64px; }
+  h1 { color: var(--ink); font-weight: 300; font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 14px; }
+  h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.1em; letter-spacing: -0.035em; }
+  .lead { color: var(--secondary); font-size: 16px; margin: 0 0 32px; max-width: 34em; }
+  section { background: var(--module); border-radius: 14px; padding: 20px 22px 22px; margin-bottom: 12px;
+            transition: opacity .2s; }
+  section.off { opacity: .4; }
+  h2 { color: var(--ink); font-size: 16px; font-weight: 500; margin: 0 0 12px; display: flex; gap: 12px; align-items: baseline; }
+  h2 .n { font: 12px var(--mono); color: var(--tertiary); }
+  section p { margin: 6px 0; }
+  b { color: var(--ink); font-weight: 500; }
+  .muted { color: var(--secondary); font-size: 13.5px; }
+  .rule { height: 1px; background: var(--hairline); margin: 16px 0; border: 0; }
+  a.button, button { display: inline-flex; align-items: center; justify-content: center; margin-top: 14px; height: 48px;
+                     padding: 0 26px; border-radius: 999px; border: 1px solid transparent; font: 500 16px var(--sans);
+                     text-decoration: none; cursor: pointer; transition: opacity .12s; }
+  a.button:active, button:active { opacity: .6; }
+  a.button { background: var(--teal); color: var(--teal-ink); }
+  a.button:hover { filter: brightness(1.06); }
+  button.ghost { background: transparent; color: var(--ink); border-color: var(--outline); font-weight: 400; }
+  button.ghost:hover { border-color: var(--secondary); }
+  a.button:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  input { width: 100%; margin-top: 12px; height: 50px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--outline);
+          background: transparent; color: var(--ink); font: 14px var(--mono); }
+  input::placeholder { color: var(--secondary); }
+  input:focus { border-color: var(--ink); outline: none; }
+  .error { color: var(--ink); min-height: 1.6em; margin-top: 10px; font-size: 14px; }
+  .error:not(:empty)::before { content: "\2731"; margin-right: 8px; }
+  code { font: 13px var(--mono); color: var(--ink); background: var(--chip); padding: 2px 6px; border-radius: 6px; }
+  .qr { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  .qr #qr:empty { display: none; }
+  .qr svg { width: min(300px, 80vw); height: auto; display: block; border-radius: 10px; }
+  .qr ol { margin: 0; padding: 0; list-style: none; flex: 1; min-width: 220px; counter-reset: s; }
+  .qr li { counter-increment: s; position: relative; padding: 12px 0 12px 34px; border-top: 1px solid var(--hairline); }
+  .qr li:first-child { border-top: 0; padding-top: 0; }
+  .qr li:first-child::before { top: 0; }
+  .qr li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 12px; font: 12px/1.6rem var(--mono); color: var(--tertiary); }
+  .code { font: 500 15px var(--mono); letter-spacing: 1px; color: var(--ink); }
+  footer { color: var(--tertiary); font-size: 13px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<nav><span class="name">XRConsole</span><span class="sub">登录 PSN</span><span class="mono">每个账号一次</span></nav>
+<main>
+  <h1>在电脑上登录 <em>PSN</em>，<br>再用头显扫码</h1>
+  <p class="lead">把登录结果交给头显里的 XRConsole。可以用 PS App 扫码登录，也可以输入密码。</p>
+
+  <section id="step1">
+    <h2><span class="n">01</span>登录 PSN</h2>
+    <p>点下面的按钮，在新标签页里登录 <b>PS5 上使用的那个账号</b>。</p>
+    <a class="button" id="login" target="_blank" rel="noopener">打开 Sony 登录页</a>
+  </section>
+
+  <section id="step2">
+    <h2><span class="n">02</span>粘贴跳转后的网址</h2>
+    <p>登录完成后，那个标签页会跳到 <code>remoteplay.dl.playstation.net</code> 开头的地址，页面可能是空白的。把地址栏里的<b>完整网址</b>复制下来，粘贴到这里：</p>
+    <input id="url" placeholder="https://remoteplay.dl.playstation.net/remoteplay/redirect?code=…" autocomplete="off" spellcheck="false">
+    <div class="error" id="error"></div>
+  </section>
+
+  <section id="step3" class="off">
+    <h2><span class="n">03</span>用头显扫码</h2>
+    <div class="qr">
+      <div id="qr"></div>
+      <ol>
+        <li>头显里打开 <b>XRConsole 设置</b>，点 <b>扫码登录</b>。</li>
+        <li>对准左边的二维码，扫到后点 <b>复制</b>。</li>
+        <li>回到 XRConsole 设置窗口，它会自动继续。</li>
+      </ol>
+    </div>
+    <hr class="rule">
+    <p class="muted">登录码 <span class="code" id="code"></span> 只能用一次，几分钟后就会失效，请尽快扫。头显提示失败时，回到第 1 步重新登录。</p>
+    <button class="ghost" id="reset">重新开始</button>
+  </section>
+
+  <footer>这个页面不联网，也不发送任何数据：登录在 Sony 的网站上完成，二维码在本页生成。</footer>
+</main>
+
+<script>
+// Must match PsnLogin.loginUrl() in the app (which also appends a fresh duid).
+const LOGIN_URL = "https://auth.api.sonyentertainmentnetwork.com/2.0/oauth/authorize?service_entity=urn:service-entity:psn&response_type=code&client_id=ba495a24-818c-472b-b12d-ff231c1b5745&redirect_uri=https://remoteplay.dl.playstation.net/remoteplay/redirect&scope=psn%3Aclientapp%20referenceDataService%3AcountryConfig.read%20pushNotification%3AwebSocket.desktop.connect%20sessionManager%3AremotePlaySession.system.update&request_locale=en_US&ui=pr&service_logo=ps&layout_type=popup&smcid=remoteplay&prompt=always&PlatformPrivacyWs1=minimal";
+
+// ---- qr encoder begin ----
+// Byte-mode QR code, error correction level M, versions 1-6 (up to 106 bytes), after the
+// structure of Project Nayuki's QR Code generator. The headset's system scanner reads it.
+const QR = (() => {
+  const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16];
+  const NUM_BLOCKS = [0, 1, 1, 1, 2, 2, 4];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+  const FORMAT_M = 0;
+
+  function rawCodewords(ver) {
+    let r = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) { const n = Math.floor(ver / 7) + 2; r -= (25 * n - 10) * n - 55; }
+    return Math.floor(r / 8);
+  }
+  const dataCodewords = ver => rawCodewords(ver) - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver];
+
+  function gfMul(x, y) {
+    let z = 0;
+    for (let i = 7; i >= 0; i--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11D);
+      z ^= ((y >>> i) & 1) * x;
+    }
+    return z;
+  }
+  function rsDivisor(degree) {
+    const r = new Array(degree).fill(0);
+    r[degree - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < degree; i++) {
+      for (let j = 0; j < degree; j++) {
+        r[j] = gfMul(r[j], root);
+        if (j + 1 < degree) r[j] ^= r[j + 1];
+      }
+      root = gfMul(root, 0x02);
+    }
+    return r;
+  }
+  function rsRemainder(data, divisor) {
+    const r = divisor.map(() => 0);
+    for (const b of data) {
+      const factor = b ^ r.shift();
+      r.push(0);
+      divisor.forEach((coef, i) => { r[i] ^= gfMul(coef, factor); });
+    }
+    return r;
+  }
+
+  const MASKS = [
+    (x, y) => (x + y) % 2 === 0,
+    (x, y) => y % 2 === 0,
+    (x, y) => x % 3 === 0,
+    (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+    (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0,
+    (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0,
+  ];
+
+  function encode(text, forceMask) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver = 1;
+    while (ver <= 6 && 12 + bytes.length * 8 > dataCodewords(ver) * 8) ver++;
+    if (ver > 6) throw new Error("text too long for a version 1-6 QR code");
+
+    // Data bits: byte mode, 8-bit count, payload, terminator, padding.
+    const cap = dataCodewords(ver) * 8, bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, cap - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+
+    // Error correction per block, then interleave.
+    const numBlocks = NUM_BLOCKS[ver], eccLen = ECC_PER_BLOCK[ver], raw = rawCodewords(ver);
+    const numShort = numBlocks - raw % numBlocks, shortLen = Math.floor(raw / numBlocks);
+    const div = rsDivisor(eccLen), blocks = [];
+    for (let i = 0, k = 0; i < numBlocks; i++) {
+      const dat = data.slice(k, k + shortLen - eccLen + (i < numShort ? 0 : 1));
+      k += dat.length;
+      const ecc = rsRemainder(dat, div);
+      if (i < numShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const words = [];
+    for (let i = 0; i < blocks[0].length; i++)
+      blocks.forEach((blk, j) => { if (i !== shortLen - eccLen || j >= numShort) words.push(blk[i]); });
+
+    // Function patterns.
+    const size = ver * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const setFn = (x, y, dark) => { mod[y][x] = dark; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+        if (x >= 0 && x < size && y >= 0 && y < size) setFn(x, y, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const al = ALIGN[ver], n = al.length;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+        setFn(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      const d = (FORMAT_M << 3) | mask;
+      let rem = d;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const f = ((d << 10) | rem) ^ 0x5412, bit = i => ((f >>> i) & 1) !== 0;
+      for (let i = 0; i <= 5; i++) setFn(8, i, bit(i));
+      setFn(8, 7, bit(6)); setFn(8, 8, bit(7)); setFn(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) setFn(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) setFn(size - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) setFn(8, size - 15 + i, bit(i));
+      setFn(8, size - 8, true);
+    };
+    drawFormat(0); // reserve the format areas before placing data
+
+    // Data modules in the zigzag order.
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, upward = ((right + 1) & 2) === 0, y = upward ? size - 1 - vert : vert;
+        if (!fn[y][x] && i < words.length * 8) {
+          mod[y][x] = ((words[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0;
+          i++;
+        }
+      }
+    }
+
+    const applyMask = m => {
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+        if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x];
+    };
+    const penalty = () => {
+      let p = 0;
+      const line = get => {
+        let run = 1, s = "";
+        for (let k = 0; k < size; k++) s += get(k) ? "1" : "0";
+        for (let k = 1; k <= size; k++) {
+          if (k < size && s[k] === s[k - 1]) run++;
+          else { if (run >= 5) p += run - 2; run = 1; }
+        }
+        const padded = "0000" + s + "0000";
+        for (const pat of ["10111010000", "00001011101"])
+          for (let k = padded.indexOf(pat); k !== -1; k = padded.indexOf(pat, k + 1)) p += 40;
+      };
+      for (let y = 0; y < size; y++) line(k => mod[y][k]);
+      for (let x = 0; x < size; x++) line(k => mod[k][x]);
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) {
+        const c = mod[y][x];
+        if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3;
+      }
+      let dark = 0;
+      mod.forEach(row => row.forEach(v => { if (v) dark++; }));
+      const total = size * size;
+      return p + (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+    };
+    let best = forceMask;
+    if (best === undefined) {
+      let bestScore = Infinity;
+      for (let m = 0; m < 8; m++) {
+        applyMask(m); drawFormat(m);
+        const score = penalty();
+        if (score < bestScore) { bestScore = score; best = m; }
+        applyMask(m);
+      }
+    }
+    applyMask(best); drawFormat(best);
+    return { version: ver, mask: best, size, modules: mod };
+  }
+
+  function svg(text) {
+    const q = encode(text), border = 4, n = q.size + border * 2;
+    let d = "";
+    for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++)
+      if (q.modules[y][x]) d += `M${x + border},${y + border}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges">` +
+      `<rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+
+  return { encode, svg };
+})();
+// ---- qr encoder end ----
+
+const $ = id => document.getElementById(id);
+// A fresh client device id per login, as chiaki-ng adds it: PSN's remote play session API
+// refuses tokens from a login without one (libchiaki's chiaki_holepunch_generate_client_device_uid).
+function newDuid() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  return "0000000700410080" + Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+}
+$("login").addEventListener("click", () => { $("login").href = LOGIN_URL + "&duid=" + newDuid(); });
+$("login").href = LOGIN_URL + "&duid=" + newDuid();
+
+function codeFrom(text) {
+  const s = text.trim();
+  const m = s.match(/[?&]code=([^&#\s]+)/);
+  const code = m ? decodeURIComponent(m[1]) : s;
+  return /^[A-Za-z0-9._~-]{4,128}$/.test(code) ? code : null;
+}
+
+function show() {
+  const text = $("url").value;
+  const code = text.trim() ? codeFrom(text) : null;
+  $("error").textContent = text.trim() && !code
+      ? "没有找到登录码。请复制跳转后标签页地址栏里的完整网址，里面应该有 code=。" : "";
+  $("step3").classList.toggle("off", !code);
+  $("qr").innerHTML = code ? QR.svg("xrconsole://setup?code=" + encodeURIComponent(code)) : "";
+  $("code").textContent = code || "";
+  if (code) $("step3").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+$("url").addEventListener("input", show);
+$("reset").addEventListener("click", () => { $("url").value = ""; show(); $("url").focus(); });
+</script>
+</body>
+</html>

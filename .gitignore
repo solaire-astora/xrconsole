@@ -1,0 +1,17 @@
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+tools/venv/
+# Fetched by tools/setup.sh (pinned commit); only tools/build_deps.sh needs it. third_party/prebuilt is committed.
+/third_party/chiaki-ng/
+*.apk
+.idea/
+*.iml
+.DS_Store
+# Vibe Lab listing media (icon.jpg, poster, detail images): upload input, kept out of Git
+/assets/
+.vibelab/
+# Local pico-cli runtime state, never release source
+/.pico-env.json
