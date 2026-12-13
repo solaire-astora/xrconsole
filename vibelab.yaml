@@ -47,7 +47,7 @@ version:
 build:
   repo_url: https://github.com/solaire-astora/xrconsole
   repo_visibility: public
-  tech_stack: Android NDK/OpenXR
+  tech_stack: NDK OpenXR
   ai_tool: Claude Code
   ai_model: Claude Opus 5.5
   features:
